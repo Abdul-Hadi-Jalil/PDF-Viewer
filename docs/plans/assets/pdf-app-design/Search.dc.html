@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#C8322B}a:hover{color:#9A2019}
+button,input{font:inherit}button{cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F8; color: #15181F; font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 48px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 34px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em">Search</h1>
+<div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 6px 0 14px; background: #FFFFFF; border: 2px solid #C8322B; border-radius: 14px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M16 16l4.5 4.5"></path></svg><label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search files and text</label><input id="q" value="{{q}}" onInput="{{type}}" placeholder="File name or words inside" style="flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; font-size: 17px; color: #15181F"><button aria-label="Clear search" onClick="{{clear}}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none; color: #5A6070"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="display: flex; gap: 8px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button></sc-for></div>
+<div aria-live="polite" style="font-size: 14px; color: #5A6070; padding-top: 4px">{{count}}</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{hits}}" as="h" hint-placeholder-count="4"><a href="Reader.dc.html" style="display: flex; flex-direction: column; gap: 5px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px; color: #15181F; text-decoration: none"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 18px"><span style="font-weight: 700">{{h.file}}</span><span style="color: #5A6070; white-space: nowrap">{{h.where}}</span></div><div style="font-size: 16px; line-height: 23px">{{h.a}}<mark style="background: #FFE04A; color: #15181F; padding: 1px 0">{{h.m}}</mark>{{h.z}}</div></a></sc-for></div>
+</div>
+<nav aria-label="Main" style="flex: none; height: 84px; box-sizing: border-box; padding: 8px 12px 20px; background: #FFFFFF; border-top: 1px solid #E1E4EB; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: #5A6070; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Files</a><a href="Search.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; color: #C8322B; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M16 16l4.5 4.5"></path></svg>Search</a><a href="Scan.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: #5A6070; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg>Scan</a><a href="Tools.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: #5A6070; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4H9a1.5 1.5 0 0 1 1.500 1.500V9A1.500 1.500 0 0 1 9 10.500H5.500A1.500 1.500 0 0 1 4 9V5.500A1.500 1.500 0 0 1 5.500 4zM15 4h3.500A1.500 1.500 0 0 1 20 5.500V9a1.500 1.500 0 0 1-1.500 1.500H15A1.500 1.500 0 0 1 13.500 9V5.500A1.500 1.500 0 0 1 15 4zM5.500 13.500H9A1.500 1.500 0 0 1 10.500 15v3.500A1.500 1.500 0 0 1 9 20H5.500A1.500 1.500 0 0 1 4 18.500V15a1.500 1.500 0 0 1 1.500-1.500z"></path><circle cx="16.75" cy="16.75" r="3.25"></circle></svg>Tools</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { q: 'deposit', f: 'all' };
+
+renderVals() {
+
+const data = [
+['Lease agreement', 'Page 3', 'The tenant pays a deposit equal to one month of rent before moving in.', 'text'],
+['Lease agreement', 'Page 9', 'The deposit is returned within 30 days of the final inspection.', 'text'],
+['Field Guide to Rivers', 'Page 18', 'Slow water on the inside of the bend drops sand, and the deposit builds a beach.', 'text'],
+['Electricity bill', 'Page 2', 'Your security deposit is held until the account is closed.', 'text'],
+['Receipts', 'File name', 'Bank deposit slip November.pdf', 'name'],
+['Study', 'File name', 'Workshop slides.pdf', 'name'],
+['Home', 'File name', 'Kitchen floor plan.pdf', 'name']];
+const { q, f } = this.state, k = q.trim().toLowerCase();
+const hits = [];
+if (k) for (const d of data) { const i = d[2].toLowerCase().indexOf(k); if (i < 0 || (f !== 'all' && f !== d[3])) continue;
+hits.push({ file: d[0], where: d[1], a: d[2].slice(0, i), m: d[2].slice(i, i + k.length), z: d[2].slice(i + k.length) }); }
+return { q, hits, type: (e) => this.setState({ q: e.target.value }), clear: () => this.setState({ q: '' }),
+count: !k ? 'Search file names and the words inside every PDF' : hits.length ? hits.length + (hits.length === 1 ? ' match' : ' matches') : 'Nothing found. Try a shorter word.',
+chips: [['all', 'Everything'], ['text', 'Inside text'], ['name', 'File names']].map(([id, label]) => ({ label, on: f === id, bg: f === id ? '#15181F' : '#FFFFFF', fg: f === id ? '#FFFFFF' : '#15181F', pick: () => this.setState({ f: id }) })) };
+}
+}
+</script>
+</body>
+</html>

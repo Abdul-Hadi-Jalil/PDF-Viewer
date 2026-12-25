@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pdf_viewer/screens/home_screen.dart';
 import 'package:flutter/services.dart';
-import 'package:pdf_viewer/screens/pdf_viewer_screen.dart';
+import 'package:pdf_viewer/app/app_shell.dart';
+import 'package:pdf_viewer/app/pdf_routes.dart';
+import 'package:pdf_viewer/app/theme/app_theme.dart';
+import 'package:pdf_viewer/controllers/files_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -9,7 +11,10 @@ void main() {
 }
 
 class PDFViewer extends StatefulWidget {
-  const PDFViewer({super.key});
+  const PDFViewer({super.key, this.controller});
+
+  /// Injected by tests; the app creates its own.
+  final FilesController? controller;
 
   @override
   State<PDFViewer> createState() => _PDFViewerState();
@@ -18,6 +23,8 @@ class PDFViewer extends StatefulWidget {
 class _PDFViewerState extends State<PDFViewer> {
   static const _channel = MethodChannel('aifile/pdf');
   final _navigatorKey = GlobalKey<NavigatorState>();
+  late final FilesController _controller =
+      widget.controller ?? FilesController();
 
   @override
   void initState() {
@@ -46,7 +53,7 @@ class _PDFViewerState extends State<PDFViewer> {
   void _openPdf(String? path) {
     if (!mounted || path == null || path.isEmpty) return;
     _navigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => PdfViewerScreen(filePath: path)),
+      pdfViewerRoute(_controller, path),
       (route) => route.isFirst,
     );
   }
@@ -73,6 +80,7 @@ class _PDFViewerState extends State<PDFViewer> {
   @override
   void dispose() {
     _channel.setMethodCallHandler(null);
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
@@ -82,9 +90,9 @@ class _PDFViewerState extends State<PDFViewer> {
     return MaterialApp(
       navigatorKey: _navigatorKey,
       debugShowCheckedModeBanner: false,
-      title: 'Flutter PDF Viewer Application',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.red.shade400)),
-      home: const HomeScreen(),
+      title: 'PDF Viewer',
+      theme: AppTheme.light(),
+      home: AppShell(controller: _controller),
     );
   }
 }
