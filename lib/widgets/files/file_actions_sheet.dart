@@ -6,6 +6,7 @@ import 'package:pdf_viewer/app/theme/app_colors.dart';
 import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
 import 'package:pdf_viewer/models/pdf_file_entry.dart';
+import 'package:pdf_viewer/screens/compress_screen.dart';
 import 'package:pdf_viewer/screens/organize_pages_screen.dart';
 import 'package:pdf_viewer/utils/formatters.dart';
 import 'package:pdf_viewer/widgets/common/soon_badge.dart';
@@ -30,7 +31,7 @@ Future<void> showFileActions(
   await _run(context, controller, file, action);
 }
 
-enum _Action { share, star, rename, copy, organize, move, delete, soon }
+enum _Action { share, star, rename, copy, organize, move, compress, delete, soon }
 
 Future<void> _run(
   BuildContext context,
@@ -65,6 +66,8 @@ Future<void> _run(
       );
       if (folder == null || !context.mounted) return;
       await runFileAction(context, () => c.move([file.path], folder), done: 'Moved');
+    case _Action.compress:
+      await CompressScreen.open(context, c, [file.path]);
     case _Action.delete:
       await confirmAndDelete(context, c, [file.path]);
     case _Action.soon:
@@ -180,8 +183,7 @@ class _FileActionsSheet extends StatelessWidget {
                   icon: Icons.compress_rounded,
                   label: 'Compress',
                   detail: formatBytes(file.sizeBytes),
-                  soon: true,
-                  onTap: () => soon('Compress'),
+                  onTap: canEdit ? () => pick(_Action.compress) : null,
                 ),
                 _ActionRow(
                   icon: Icons.lock_outline_rounded,

@@ -136,7 +136,8 @@ void main() {
     expect(find.text('Merge'), findsOneWidget);
     expect(find.text('Split'), findsOneWidget);
     expect(find.text('From images'), findsOneWidget);
-    expect(find.text('Soon'), findsNWidgets(3));
+    expect(find.text('Soon'), findsNWidgets(2));
+    expect(find.text('Redact'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Lock'));

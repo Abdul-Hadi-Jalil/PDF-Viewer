@@ -10,6 +10,7 @@ import 'package:pdf_viewer/models/storage_folder.dart';
 import 'package:pdf_viewer/services/favorites_service.dart';
 import 'package:pdf_viewer/services/file_actions_service.dart';
 import 'package:pdf_viewer/services/pdf_edit_service.dart';
+import 'package:pdf_viewer/services/pdf_raster_service.dart';
 import 'package:pdf_viewer/services/pdf_scan_service.dart';
 import 'package:pdf_viewer/services/pdf_text_index_service.dart';
 import 'package:pdf_viewer/services/reading_history_service.dart';
@@ -42,6 +43,7 @@ class FilesController extends ChangeNotifier {
     this.fileActions = const FileActionsService(),
     this.favoritesService = const FavoritesService(),
     this.editService = const PdfEditService(),
+    this.rasterService = const PdfRasterService(),
     PdfTextIndexService? textIndex,
     FileStat? statFile,
     this.rootLabel = 'Phone storage',
@@ -54,6 +56,7 @@ class FilesController extends ChangeNotifier {
   final FileActionsService fileActions;
   final FavoritesService favoritesService;
   final PdfEditService editService;
+  final PdfRasterService rasterService;
   final PdfTextIndexService textIndex;
   final FileStat _statFile;
   final String rootLabel;

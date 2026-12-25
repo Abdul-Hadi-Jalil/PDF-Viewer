@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-25_
 
 ## Done
 
@@ -37,7 +37,8 @@ _Last updated: 2026-12-24_
 | Feature | Plan | Status |
 |---|---|---|
 | Home screen redesign | [plans/2026-12-24-home-screen-redesign.md](plans/2026-12-24-home-screen-redesign.md) | Code done, pushed on `feature/home-screen-redesign`. Needs a check on a real Android phone |
-| "PDF Viewer App" design (reader, search inside PDFs, select, organise, merge, tools) | [plans/2026-12-24-pdf-app-design.md](plans/2026-12-24-pdf-app-design.md) | Phase 1 code done on `feature/pdf-app-design` (not committed). Needs a check on a real Android phone. Phase 2 not started |
+| "PDF Viewer App" design (reader, search inside PDFs, select, organise, merge, tools) | [plans/2026-12-24-pdf-app-design.md](plans/2026-12-24-pdf-app-design.md) | Phase 1 done on `feature/pdf-app-design`, PR #8 open. Needs a check on a real Android phone |
+| PDF app design, Phase 2 (scan, mark up, sign, compress, protect, convert) | [plans/2026-12-25-pdf-app-design-phase-2.md](plans/2026-12-25-pdf-app-design-phase-2.md) | Part A (To images, Compress, Redact, Remove data) done in code on `feature/pdf-app-design-phase-2`, not committed. Parts B (Scan, Read scans) and C (Mark up, Sign, Watermark, Fill form, Lock) next |
 
 ### To check on a phone (home screen redesign)
 
@@ -59,6 +60,14 @@ _Last updated: 2026-12-24_
 - [ ] Reader: Sepia and Night look right; the slider jumps to pages; find highlights matches; bookmarks persist.
 - [ ] Search inside text: finds words in real PDFs, and stays usable with many files (reading progress shows).
 - [ ] Move to folder and Copy work, and the moved file keeps its star and Continue reading.
+
+### To check on a phone (Phase 2, Part A)
+
+- [ ] To images: one PNG per page in `Pictures/<file name>/`, sharp enough to read.
+- [ ] Compress: each level makes a smaller copy that opens. A file that is already small is skipped with a message. The original is unchanged.
+- [ ] Redact: boxes land exactly where they were drawn. The redacted copy has no text under the boxes (Search can't find it, and it can't be copied in another app). Other pages are unchanged.
+- [ ] Remove data: the title and author are gone (check the file's properties in another PDF app).
+- [ ] Long files (100+ pages) don't run out of memory, and the progress text updates.
 
 ## Next / ideas
 

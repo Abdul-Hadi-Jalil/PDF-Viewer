@@ -4,12 +4,12 @@ import 'package:pdf_viewer/app/theme/app_colors.dart';
 import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
 import 'package:pdf_viewer/models/pdf_file_entry.dart';
+import 'package:pdf_viewer/screens/compress_screen.dart';
 import 'package:pdf_viewer/screens/merge_screen.dart';
 import 'package:pdf_viewer/utils/formatters.dart';
 import 'package:pdf_viewer/widgets/common/dark_action_bar.dart';
 import 'package:pdf_viewer/widgets/common/empty_state.dart';
 import 'package:pdf_viewer/widgets/common/primary_button.dart';
-import 'package:pdf_viewer/widgets/common/soon_badge.dart';
 import 'package:pdf_viewer/widgets/common/sub_screen_header.dart';
 import 'package:pdf_viewer/widgets/files/file_actions_sheet.dart';
 import 'package:pdf_viewer/widgets/files/folder_picker_sheet.dart';
@@ -229,7 +229,9 @@ class _SelectFilesScreenState extends State<SelectFilesScreen> {
             DarkAction(
               icon: Icons.compress_rounded,
               label: 'Compress',
-              onPressed: n == 0 ? null : () => showComingSoon(context, 'Compress'),
+              onPressed: n > 0 && _c.canBrowse
+                  ? () => CompressScreen.open(context, _c, _selected.toList())
+                  : null,
             ),
             DarkAction(
               icon: Icons.delete_outline_rounded,

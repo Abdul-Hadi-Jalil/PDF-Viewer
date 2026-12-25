@@ -16,7 +16,7 @@ The Files screen shows a "Continue reading" card, the phone's folders that conta
 - Browse into any folder with a breadcrumb; search file names and the words inside every PDF.
 - Star, share, copy, move, rename and delete files, one at a time or several at once; create folders.
 - Reader with a page slider, Day / Sepia / Night pages, find in the document, and bookmarks. Reopens at the page where you stopped.
-- Tools: merge files; split, extract, reorder, rotate, duplicate and delete pages; make a PDF from photos (JPEG).
+- Tools: merge files; split, extract, reorder, rotate, duplicate and delete pages; make a PDF from photos (JPEG); save pages as images; make a smaller copy; black out (redact) parts of pages; remove hidden document details.
 - Pick a local PDF with the system picker and display it with `pdfrx`.
 - Open PDFs from Android “Open with” and Share actions.
 - Handle cold-start and already-running intent delivery.

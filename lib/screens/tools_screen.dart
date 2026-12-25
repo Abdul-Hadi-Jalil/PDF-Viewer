@@ -3,13 +3,16 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
+import 'package:pdf_viewer/app/file_tools.dart';
 import 'package:pdf_viewer/app/theme/app_colors.dart';
 import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
+import 'package:pdf_viewer/screens/compress_screen.dart';
 import 'package:pdf_viewer/screens/file_created_screen.dart';
 import 'package:pdf_viewer/screens/merge_screen.dart';
 import 'package:pdf_viewer/screens/organize_pages_screen.dart';
 import 'package:pdf_viewer/screens/page_picker_screen.dart';
+import 'package:pdf_viewer/screens/redact_screen.dart';
 import 'package:pdf_viewer/screens/select_files_screen.dart';
 import 'package:pdf_viewer/services/file_actions_service.dart';
 import 'package:pdf_viewer/services/pdf_edit_service.dart';
@@ -123,6 +126,30 @@ class ToolsScreen extends StatelessWidget {
     );
   }
 
+  /// Picks one file, then runs [tool] on it.
+  Future<void> _withOne(
+    BuildContext context,
+    String title,
+    Future<void> Function(BuildContext context, FilesController c, String path) tool,
+  ) async {
+    final path = await _pickOne(context, title);
+    if (path == null || !context.mounted) return;
+    await tool(context, _c, path);
+  }
+
+  Future<void> _compress(BuildContext context) async {
+    if (!_checkAccess(context)) return;
+    final paths = await SelectFilesScreen.pick(
+      context,
+      _c,
+      title: 'Choose files to compress',
+      confirmLabel: (n) => n == 0 ? 'Choose files' : 'Next: compress ${n == 1 ? '1 file' : '$n files'}',
+      minSelected: 1,
+    );
+    if (paths == null || !context.mounted) return;
+    await CompressScreen.open(context, _c, paths);
+  }
+
   Future<void> _fromImages(BuildContext context) async {
     if (!_checkAccess(context)) return;
     final picked = await FilePicker.pickFiles(
@@ -230,8 +257,7 @@ class ToolsScreen extends StatelessWidget {
                   label: 'Compress',
                   background: AppColors.pink,
                   foreground: AppColors.textPrimary,
-                  soon: true,
-                  onTap: () => soon('Compress'),
+                  onTap: () => _compress(context),
                 ),
               ],
             ),
@@ -260,7 +286,7 @@ class ToolsScreen extends StatelessWidget {
               title: 'Convert',
               tools: [
                 later(Icons.description_outlined, 'To Word'),
-                later(Icons.image_outlined, 'To images'),
+                tool(Icons.image_outlined, 'To images', () => _withOne(context, 'Save pages as images', saveAsImages)),
                 tool(Icons.add_photo_alternate_outlined, 'From images', () => _fromImages(context)),
                 later(Icons.document_scanner_outlined, 'Read scans'),
               ],
@@ -271,8 +297,8 @@ class ToolsScreen extends StatelessWidget {
               tools: [
                 later(Icons.lock_outline_rounded, 'Lock'),
                 later(Icons.lock_open_rounded, 'Unlock'),
-                later(Icons.format_strikethrough_rounded, 'Redact'),
-                later(Icons.cleaning_services_outlined, 'Remove data'),
+                tool(Icons.format_strikethrough_rounded, 'Redact', () => _withOne(context, 'Redact a file', RedactScreen.open)),
+                tool(Icons.cleaning_services_outlined, 'Remove data', () => _withOne(context, 'Remove hidden details from', removeDetails)),
               ],
             ),
           ],

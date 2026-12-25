@@ -36,7 +36,7 @@ flowchart TD
 | `lib/controllers/files_controller.dart` | `ChangeNotifier`: permission, scan result, sort, layout, reading history, stars, bookmarks, file actions |
 | `lib/controllers/{search,organize,merge}_controller.dart` | State of one screen each: Search (query, chips, hits), Organise pages (pages, selection, undo), Merge (order, name) |
 | `lib/models/` | `PdfFileEntry`, `StorageFolder`, `ScanResult`, `ReadingHistoryEntry`, `SearchHit`, `PageEdit` |
-| `lib/services/` | Permission, folder scan (background isolate), history and favourites (`shared_preferences`), file actions (rename, copy, move, delete, share, new folder), PDF editing (merge, split, extract, page edits, images → PDF, with `pdfrx`), text index (words inside PDFs, in memory) |
+| `lib/services/` | Rendering pages to pictures (`pdf_raster_service`: To images, Compress, Redact). Permission, folder scan (background isolate), history and favourites (`shared_preferences`), file actions (rename, copy, move, delete, share, new folder), PDF editing (merge, split, extract, page edits, images → PDF, with `pdfrx`), text index (words inside PDFs, in memory) |
 | `lib/screens/` | Home, folder, search, select files, reader, organise pages, page picker, merge, file created, tools, coming soon |
 | `lib/widgets/common/` | Shared widgets (cards, buttons, empty state, permission banner, name dialog) |
 | `lib/widgets/files/`, `reader/`, `search/`, `organize/`, `tools/` | Widgets for one feature each, one per part of the design |
@@ -55,7 +55,7 @@ flowchart TD
 
 ## Packages
 
-`pdfrx` (render, thumbnails, page counts, text, find, merge / split / rotate and save), `file_picker` (system picker), `permission_handler`, `shared_preferences`, `share_plus`, `path`, `material_ui`, `cupertino_icons`. Dev: `flutter_lints`, `flutter_launcher_icons`.
+`pdfrx` (render, thumbnails, page counts, text, find, merge / split / rotate and save), `image` (PNG / JPEG encoding for To images, Compress, Redact), `file_picker` (system picker), `permission_handler`, `shared_preferences`, `share_plus`, `path`, `material_ui`, `cupertino_icons`. Dev: `flutter_lints`, `flutter_launcher_icons`.
 
 ## Testing
 
@@ -75,6 +75,8 @@ flowchart TD
 | 2026-12-24 | PDF app design, Phase 1 only: anything pdfrx cannot do (annotate, sign, compress, lock, convert to Word, scan) shows "Soon" | pdfrx cannot write annotations or compress. Phase 2 needs new packages, each with its own plan |
 | 2026-12-24 | Organise pages saves over the original after a confirmation. New files from tools go next to the first file | Defaults in the PDF app design plan |
 | 2026-12-24 | Sort cycles Newest first → Name → Largest first; "Oldest first" removed | Follows the design |
+| 2026-12-25 | Phase 2 in three parts: A (pdfrx + `image`), B (Google ML Kit scanner and text recognition), C (`syncfusion_flutter_pdf`) | The user approved it, and confirmed the organisation qualifies for Syncfusion's community licence |
+| 2026-12-25 | Compress and Redact turn pages into JPEG pictures and always save a copy | pdfrx can't recompress images or delete text. Making pictures is the only offline way, and it really removes redacted text |
 | 2026-12-24 | Search inside PDFs is cached in memory only | Saving it on disk needs `path_provider` (not approved yet) |
 | 2026-12-24 | `permission_handler` pinned to `^12.0.1` (Android part 13.0.1, compileSdk 35) | 13.x needs SDK platform `android-37`, which AGP 8.11.1 cannot find in the installed `android-37.0` folder. Upgrade together with AGP later |
 

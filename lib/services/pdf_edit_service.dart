@@ -68,6 +68,11 @@ class PdfEditService {
     return outputs;
   }
 
+  /// Saves [path] again with only its pages, leaving out the document
+  /// details (title, author, creator app, dates). Saved over the file.
+  Future<void> removeDetails(String path) =>
+      _assemble([path], (docs) => docs.single.pages, path);
+
   /// One page per JPEG image, sized to an A4 width.
   Future<void> imagesToPdf(List<String> jpegPaths, String outPath) async {
     await pdfrxFlutterInitialize();
@@ -119,16 +124,7 @@ class PdfEditService {
   Future<void> _write(
     String outPath,
     void Function(PdfDocument out) fill,
-  ) async {
-    final out = await PdfDocument.createNew(sourceName: outPath);
-    try {
-      fill(out);
-      final bytes = await out.encodePdf();
-      await writeFileSafely(outPath, bytes);
-    } finally {
-      await out.dispose();
-    }
-  }
+  ) => writePdfPagesWith(outPath, fill);
 
   PdfPage _rotate(PdfPage page, int quarterTurns) => switch (quarterTurns % 4) {
     1 => page.rotatedCW90(),
@@ -147,6 +143,25 @@ class PdfEditService {
     frame.image.dispose();
     codec.dispose();
     return size;
+  }
+}
+
+/// Writes [pages] (from any open documents) into a new PDF at [outPath].
+Future<void> writePdfPages(String outPath, List<PdfPage> pages) =>
+    writePdfPagesWith(outPath, (out) => out.pages = pages);
+
+/// Makes a new document, lets [fill] add its pages, and saves it safely.
+Future<void> writePdfPagesWith(
+  String outPath,
+  void Function(PdfDocument out) fill,
+) async {
+  final out = await PdfDocument.createNew(sourceName: outPath);
+  try {
+    fill(out);
+    final bytes = await out.encodePdf();
+    await writeFileSafely(outPath, bytes);
+  } finally {
+    await out.dispose();
   }
 }
 
