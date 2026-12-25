@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pdf_viewer/app/theme/app_colors.dart';
+import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/models/storage_folder.dart';
 import 'package:pdf_viewer/utils/formatters.dart';
 import 'package:pdf_viewer/widgets/common/section_card.dart';
@@ -13,14 +14,14 @@ class FolderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return SectionCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      radius: AppTheme.rowRadius,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
-          const _FolderIcon(),
-          const SizedBox(width: 16),
+          const FolderIcon(),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -30,12 +31,12 @@ class FolderCard extends StatelessWidget {
                   folder.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium?.copyWith(fontSize: 18),
+                  style: AppTheme.label,
                 ),
-                const SizedBox(height: 2),
-                Text(formatFileCount(folder.pdfCount), style: text.bodyLarge?.copyWith(
-                  color: AppColors.textSecondary,
-                )),
+                Text(
+                  formatFileCount(folder.pdfCount),
+                  style: AppTheme.meta.copyWith(height: 16 / 13),
+                ),
               ],
             ),
           ),
@@ -45,50 +46,50 @@ class FolderCard extends StatelessWidget {
   }
 }
 
-/// Pink folder with a red tab, drawn to match the design.
-class _FolderIcon extends StatelessWidget {
-  const _FolderIcon();
+/// Pink folder with a red tab, drawn to match the design (34 × 30).
+class FolderIcon extends StatelessWidget {
+  const FolderIcon({super.key});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 44,
-      height: 36,
+      width: 34,
+      height: 30,
       child: Stack(
         children: [
           Positioned(
-            left: 0,
-            top: 0,
-            width: 22,
-            height: 12,
+            left: 2,
+            top: 2,
+            width: 16,
+            height: 10,
             child: Container(
               decoration: const BoxDecoration(
                 color: AppColors.folderTab,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
               ),
             ),
           ),
           Positioned(
-            left: 0,
-            right: 0,
+            left: 2,
+            right: 2,
             top: 5,
-            bottom: 0,
+            height: 8,
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.folderTab,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
           ),
           Positioned(
-            left: 0,
-            right: 0,
-            top: 10,
-            bottom: 0,
+            left: 2,
+            right: 2,
+            top: 9,
+            bottom: 2,
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.folderBody,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
           ),

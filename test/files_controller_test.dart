@@ -28,10 +28,14 @@ void main() {
     StorageAccess? afterRequest,
     List<ReadingHistoryEntry>? history,
     Set<String>? existing,
+    FakeFavoritesService? favorites,
+    FakeFileActions? actions,
   }) => FilesController(
     permissionService: FakePermissionService(access, afterRequest: afterRequest),
     scanService: FakeScanService(scan),
     historyService: FakeHistoryService(history),
+    favoritesService: favorites ?? FakeFavoritesService(),
+    fileActions: actions ?? FakeFileActions(),
     statFile: (path) =>
         existing == null || existing.contains(path) ? pdf(path) : null,
   );
@@ -53,17 +57,20 @@ void main() {
     ]);
   });
 
-  test('changes sort order', () async {
+  test('sort button cycles newest, name, largest', () async {
     final c = make();
     await c.init();
     await pumpEventQueue();
 
-    c.setSort(SortOrder.name);
+    expect(c.sort, SortOrder.newest);
+    c.cycleSort();
+    expect(c.sort, SortOrder.name);
     expect(c.allFiles.first.name, 'Electricity bill.pdf');
-    c.setSort(SortOrder.largest);
+    c.cycleSort();
+    expect(c.sort, SortOrder.largest);
     expect(c.allFiles.first.name, 'Field Guide to Rivers.pdf');
-    c.setSort(SortOrder.oldest);
-    expect(c.allFiles.first.name, 'Electricity bill.pdf');
+    c.cycleSort();
+    expect(c.sort, SortOrder.newest);
   });
 
   test('does not scan without access, and scans after access is given',
@@ -88,8 +95,8 @@ void main() {
     await c.init();
     await pumpEventQueue();
 
-    expect(c.search('RIVER').map((f) => f.name), ['Field Guide to Rivers.pdf']);
-    expect(c.search('  '), isEmpty);
+    expect(c.searchNames('RIVER').map((f) => f.name), ['Field Guide to Rivers.pdf']);
+    expect(c.searchNames('  '), isEmpty);
   });
 
   test('continue reading skips files that no longer exist', () async {
@@ -122,6 +129,7 @@ void main() {
       permissionService: FakePermissionService(StorageAccess.unsupported),
       scanService: FakeScanService(scan),
       historyService: history,
+      favoritesService: FakeFavoritesService(),
       statFile: pdf,
     );
     await c.init();
@@ -146,15 +154,66 @@ void main() {
     expect(c.breadcrumbFor(root).map((b) => b.label), ['Phone storage']);
   });
 
-  test('selection mode toggles files', () {
-    final c = make();
-    c.startSelection(lease.path);
-    expect(c.selectionMode, isTrue);
-    c.toggleSelected(guide.path);
-    c.toggleSelected(lease.path);
-    expect(c.selected, {guide.path});
-    c.endSelection();
-    expect(c.selectionMode, isFalse);
-    expect(c.selected, isEmpty);
+  test('stars and bookmarks are saved and loaded', () async {
+    final favorites = FakeFavoritesService();
+    final c = make(favorites: favorites);
+    await c.init();
+
+    c.toggleStar(lease.path);
+    c.toggleBookmark(lease.path, 3);
+    c.toggleBookmark(lease.path, 7);
+    c.toggleBookmark(lease.path, 3);
+    expect(c.isStarred(lease.path), isTrue);
+    expect(c.bookmarksFor(lease.path), {7});
+    expect(favorites.saved.starred, {lease.path});
+
+    final again = make(favorites: favorites);
+    await again.init();
+    expect(again.isStarred(lease.path), isTrue);
+    expect(again.bookmarksFor(lease.path), {7});
+  });
+
+  test('moving a file keeps its star, bookmarks and history', () async {
+    final actions = FakeFileActions();
+    final c = make(
+      actions: actions,
+      history: [
+        ReadingHistoryEntry(
+          path: lease.path,
+          lastPage: 4,
+          openedAt: DateTime(2026, 12, 24),
+        ),
+      ],
+    );
+    await c.init();
+    c.toggleStar(lease.path);
+    c.toggleBookmark(lease.path, 2);
+
+    final moved = await c.move([lease.path], '$root/Download');
+    final newPath = '$root/Download/Lease agreement.pdf';
+    expect(moved, [newPath]);
+    expect(c.isStarred(newPath), isTrue);
+    expect(c.isStarred(lease.path), isFalse);
+    expect(c.bookmarksFor(newPath), {2});
+    expect(c.continueReading?.path, newPath);
+    expect(actions.log, ['move [${lease.path}]']);
+  });
+
+  test('deleting a file forgets its star and history', () async {
+    final c = make(
+      history: [
+        ReadingHistoryEntry(
+          path: bill.path,
+          lastPage: 1,
+          openedAt: DateTime(2026, 12, 24),
+        ),
+      ],
+    );
+    await c.init();
+    c.toggleStar(bill.path);
+
+    await c.delete([bill.path]);
+    expect(c.isStarred(bill.path), isFalse);
+    expect(c.continueReading, isNull);
   });
 }

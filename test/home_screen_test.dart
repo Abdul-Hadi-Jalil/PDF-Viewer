@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
@@ -38,6 +39,10 @@ void main() {
       permissionService: FakePermissionService(access),
       scanService: FakeScanService(scanOf(files)),
       historyService: FakeHistoryService(history),
+      favoritesService: FakeFavoritesService(),
+      textIndex: FakeTextIndex({
+        files[0].path: ['Monthly rent is due on the first day of each month.'],
+      }),
       statFile: (path) => files.firstWhere(
         (f) => f.path == path,
         orElse: () => pdf(path),
@@ -115,12 +120,42 @@ void main() {
 
     await tester.tap(find.text('Newest first'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Name A–Z'));
-    await tester.pumpAndSettle();
 
-    expect(find.text('Name A–Z'), findsOneWidget);
+    expect(find.text('Name'), findsOneWidget);
     final top = tester.getTopLeft(find.text('Electricity bill.pdf')).dy;
     final lease = tester.getTopLeft(find.text('Lease agreement.pdf')).dy;
     expect(top, lessThan(lease));
+  });
+
+  testWidgets('Tools tab shows working tools and Soon labels', (tester) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Tools').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Merge'), findsOneWidget);
+    expect(find.text('Split'), findsOneWidget);
+    expect(find.text('From images'), findsOneWidget);
+    expect(find.text('Soon'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Lock'));
+    await tester.pump();
+    expect(find.textContaining('coming soon', findRichText: true), findsWidgets);
+  });
+
+  testWidgets('Search finds words inside a PDF and file names',
+      (tester) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.text('Search').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'rent');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 match'), findsOneWidget);
+    expect(find.textContaining('Page 1', findRichText: true), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }

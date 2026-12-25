@@ -4,6 +4,7 @@ import 'package:pdf_viewer/controllers/files_controller.dart';
 import 'package:pdf_viewer/screens/coming_soon_screen.dart';
 import 'package:pdf_viewer/screens/home_screen.dart';
 import 'package:pdf_viewer/screens/search_screen.dart';
+import 'package:pdf_viewer/screens/tools_screen.dart';
 
 /// Bottom navigation with the Files, Search, Scan and Tools tabs.
 /// Tabs stay alive when switching (IndexedStack).
@@ -19,12 +20,6 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
-  void _select(int index) {
-    if (index == _index) return;
-    widget.controller.endSelection();
-    setState(() => _index = index);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,8 +28,11 @@ class _AppShellState extends State<AppShell> {
         children: [
           HomeScreen(controller: widget.controller),
           SearchScreen(controller: widget.controller),
-          const ComingSoonScreen(title: 'Scan', icon: Icons.document_scanner_outlined),
-          const ComingSoonScreen(title: 'Tools', icon: Icons.handyman_outlined),
+          const ComingSoonScreen(
+            title: 'Scan',
+            icon: Icons.document_scanner_outlined,
+          ),
+          ToolsScreen(controller: widget.controller),
         ],
       ),
       bottomNavigationBar: DecoratedBox(
@@ -43,19 +41,15 @@ class _AppShellState extends State<AppShell> {
         ),
         child: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: _select,
+          onDestinationSelected: (i) => setState(() => _index = i),
           destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.folder_outlined),
-              selectedIcon: Icon(Icons.folder_outlined),
-              label: 'Files',
-            ),
+            NavigationDestination(icon: Icon(Icons.folder_outlined), label: 'Files'),
             NavigationDestination(icon: Icon(Icons.search_rounded), label: 'Search'),
             NavigationDestination(
               icon: Icon(Icons.document_scanner_outlined),
               label: 'Scan',
             ),
-            NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Tools'),
+            NavigationDestination(icon: Icon(Icons.widgets_outlined), label: 'Tools'),
           ],
         ),
       ),

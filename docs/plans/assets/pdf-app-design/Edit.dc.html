@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mark up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#C8322B}a:hover{color:#9A2019}
+button,input{font:inherit}button{cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F8; color: #15181F; font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 48px 12px 8px; background: #FFFFFF; display: flex; align-items: center; gap: 4px"><a href="Reader.dc.html" aria-label="Close" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none; color: #15181F"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a><div style="flex: 1; min-width: 0; padding-left: 4px"><h1 style="margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Mark up</h1></div><button aria-label="Undo"  style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"></path></svg></button><button aria-label="Redo"  style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"></path></svg></button><a href="Reader.dc.html" style="display: grid; place-items: center; height: 44px; padding: 0 18px; border-radius: 12px; background: #C8322B; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Save</a></header>
+<div style="flex: 1; min-height: 0; overflow: hidden; background: #DFE2EA; padding: 14px 14px 0">
+<article style="position: relative; box-sizing: border-box; background: #FFFFFF; padding: 26px 26px 30px; border-radius: 4px; display: flex; flex-direction: column; gap: 13px"><h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.01em">Reading a bend</h2>
+<p style="margin: 0; font-size: 15px; line-height: 23px">Water never crosses a bend evenly. It runs fast and deep along the outside, and slow and shallow on the inside.</p>
+<svg role="img" aria-label="A river bend, with the fast outer bank and the sandy inner bank marked" viewBox="0 0 300 150" style="width: 100%; height: auto; display: block"><rect width="300" height="150" rx="4" fill="#CFE3D2"></rect><path d="M92 98C108 66 128 48 150 48s42 18 58 50C190 104 168 106 150 106s-40-2-58-8z" fill="#F3DC94"></path><path d="M-10 118C60 118 70 34 150 34S240 118 310 118" fill="none" stroke="#2A45E0" stroke-width="38"></path><path d="M72 62C92 32 118 22 150 22s58 10 78 40" fill="none" stroke="#FFFFFF" stroke-width="2.500" stroke-dasharray="7 5"></path><text x="150" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#15181F">Fast, cuts the bank</text><text x="150" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#15181F">Slow, drops sand</text></svg>
+<p style="margin: 0; font-size: 15px; line-height: 23px"><mark style="background: {{hl}}; color: #15181F">The outer bank wears away while the inner bank grows,</mark> so the whole bend creeps sideways a little each year.</p>
+<p style="margin: 0; font-size: 15px; line-height: 23px">Look for undercut roots on one side and a low beach on the other. Together they tell you which way the river is moving.</p>
+<svg aria-hidden="true" viewBox="0 0 362 520" style="position: absolute; left: 0; top: 0; width: 362px; height: 520px; pointer-events: none" fill="none" stroke="#D3341F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M116 240c0-24 128-28 132-4 3 24-126 26-132 6-1-9 8-16 22-20"></path></svg>
+<div style="position: absolute; left: 98px; top: 264px; width: 166px; text-align: center; box-sizing: border-box; background: #FFE04A; border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 17px; font-weight: 500; color: #15181F; box-shadow: 0 4px 12px rgba(21,24,31,0.18)">Look for this on Sunday</div>
+</article></div>
+<div style="flex: none; background: #FFFFFF; padding: 14px 16px 26px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 15px; font-weight: 600">{{toolLabel}}</span><div role="group" aria-label="Colour" style="display: flex"><sc-for list="{{colors}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" aria-label="{{c.name}}" aria-pressed="{{c.on}}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: grid; place-items: center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="none" stroke="{{c.ring}}" stroke-width="2.500"></circle><circle cx="17" cy="17" r="11" fill="{{c.hex}}"></circle></svg></button></sc-for></div></div>
+<div role="group" aria-label="Tool" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px"><sc-for list="{{tools}}" as="t" hint-placeholder-count="5"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 64px; border: 0; border-radius: 14px; padding: 0; background: {{t.bg}}; color: {{t.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg>{{t.label}}</button></sc-for></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { tool: 0, c: 0 };
+
+renderVals() {
+const tools = [["Highlight", "M9 14l-2 2v3h4l1.5-1.5M9 14l8-9.5 4 3.5-8.5 9.5zM3 21h6"], ["Pen", "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"], ["Text", "M5 7V5h14v2M12 5v14M9 19h6"], ["Note", "M5 5h14v10l-4 4H5zM19 15h-4v4M8.5 9.5h7M8.5 13h4"], ["Erase", "M9 19l-5-5L14 4l6 6-9 9zM9 9l6 6M9 19h11"]];
+const cols = [['Yellow', '#FFE04A'], ['Green', '#9BE38B'], ['Blue', '#A9C2FF'], ['Pink', '#FFB3CF']];
+const { tool, c } = this.state;
+return { hl: cols[c][1], toolLabel: tools[tool][0] + (tool === 4 ? ' marks' : ' colour'),
+tools: tools.map((t, i) => ({ label: t[0], d: t[1], on: i === tool, bg: i === tool ? '#15181F' : '#FFFFFF', fg: i === tool ? '#FFFFFF' : '#15181F', pick: () => this.setState({ tool: i }) })),
+colors: cols.map((x, i) => ({ name: x[0], hex: x[1], on: i === c, ring: i === c ? '#15181F' : 'none', pick: () => this.setState({ c: i }) })) };
+}
+}
+</script>
+</body>
+</html>

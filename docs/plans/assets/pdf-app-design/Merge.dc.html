@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merge files</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#C8322B}a:hover{color:#9A2019}
+button,input{font:inherit}button{cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F8; color: #15181F; font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 48px 12px 8px; background: transparent; display: flex; align-items: center; gap: 4px"><a href="Tools.dc.html" aria-label="Back" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none; color: #15181F"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a><div style="flex: 1; min-width: 0; padding-left: 4px"><h1 style="margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Merge files</h1></div></header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 16px; line-height: 23px; color: #5A6070">Files join from top to bottom. Use the arrows to change the order.</p>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{files}}" as="f" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; height: 88px; padding: 0 6px 0 14px; background: #FFFFFF; border-radius: 16px">
+<svg aria-hidden="true" width="46" height="60" viewBox="0 0 40 52" style="flex: none"><rect x="0.5" y="0.5" width="39" height="51" rx="3" fill="#FFFFFF" stroke="#C9CEDA"></rect><path d="{{f.block}}" fill="{{f.color}}"></path><path d="{{f.lines}}" stroke="#8C93A3" stroke-width="2" fill="none"></path></svg>
+<div style="flex: 1; min-width: 0"><div style="font-size: 16px; line-height: 20px; font-weight: 600">{{f.name}}</div><div style="font-size: 13px; line-height: 18px; color: #5A6070">{{f.range}}</div></div>
+<div style="display: flex; flex: none"><button onClick="{{f.up}}" aria-label="Move up" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none; width: 40px; color: {{f.upInk}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button><button onClick="{{f.down}}" aria-label="Move down" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none; width: 40px; color: {{f.downInk}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></button></div></div></sc-for></div>
+<a href="Select.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border: 2px dashed #9AA2B5; border-radius: 16px; font-size: 16px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>Add more files</a>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px"><label for="nm" style="font-size: 15px; font-weight: 600">Name of the new file</label><input id="nm" value="{{name}}" onInput="{{rename}}" style="box-sizing: border-box; width: 100%; height: 52px; padding: 0 14px; border: 1.5px solid #8C93A3; border-radius: 14px; background: #FFFFFF; font-size: 17px; color: #15181F"></div>
+</div>
+<div style="flex: none; padding: 14px 20px 30px; background: #FFFFFF; border-top: 1px solid #E1E4EB; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #5A6070">New file</span><span style="font-weight: 600">20 pages, about 2.6 MB</span></div><a href="Done.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 54px; border: 0; border-radius: 14px; background: #C8322B; color: #FFFFFF; font-size: 17px; font-weight: 700; text-decoration: none">Merge 3 files</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { name: 'Moving paperwork', files: [{"name": "Lease agreement.pdf", "pages": 12, "mb": 1.4, "block": "M5 41h14v6H5z", "color": "#C8322B", "lines": "M10 7h20M5 14h30M5 19h30M5 24h26M5 29h30M5 34h18"}, {"name": "Electricity bill.pdf", "pages": 2, "mb": 0.31, "block": "M5 5h12v7H5zM5 38h30v8H5z", "color": "#FFE04A", "lines": "M23 6h12M23 11h12M5 19h30M5 25h30M5 31h30"}, {"name": "Passport application.pdf", "pages": 6, "mb": 0.89, "block": "M26 5h9v12h-9z", "color": "#A9B0BF", "lines": "M5 7h16M5 13h12M5 21h30v6H5zM5 32h30v6H5zM5 44h14"}] };
+
+renderVals() {
+
+const files = this.state.files, swap = (i, j) => () => { if (j < 0 || j >= files.length) return; const a = files.slice(); [a[i], a[j]] = [a[j], a[i]]; this.setState({ files: a }); };
+let at = 1;
+return { name: this.state.name, rename: (e) => this.setState({ name: e.target.value }), files: files.map((f, i) => { const s = at; at += f.pages; return { ...f, range: 'Becomes pages ' + s + ' to ' + (at - 1), up: swap(i, i - 1), down: swap(i, i + 1), upInk: i ? '#15181F' : '#B8BDCA', downInk: i < files.length - 1 ? '#15181F' : '#B8BDCA' }; }) };
+}
+}
+</script>
+</body>
+</html>

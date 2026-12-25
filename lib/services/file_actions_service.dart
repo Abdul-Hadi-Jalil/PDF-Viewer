@@ -17,17 +17,43 @@ class FileActionsService {
   /// Renames the file in place and returns its new path.
   /// Adds ".pdf" when the new name has no extension.
   Future<String> rename(String path, String newName) async {
-    final name = cleanFileName(newName);
-    final fileName = p.extension(name).toLowerCase() == '.pdf'
-        ? name
-        : '$name.pdf';
-    final target = p.join(p.dirname(path), fileName);
+    final target = p.join(p.dirname(path), pdfFileName(newName));
     if (target == path) return path;
     if (File(target).existsSync()) {
       throw FileSystemException('A file with this name already exists', target);
     }
     final renamed = await File(path).rename(target);
     return renamed.path;
+  }
+
+  /// Makes "Name (copy).pdf" next to the file and returns its path.
+  Future<String> copy(String path) async {
+    final base = '${p.basenameWithoutExtension(path)} (copy)';
+    final target = uniquePdfPath(p.dirname(path), base);
+    final copied = await File(path).copy(target);
+    return copied.path;
+  }
+
+  /// Moves files into [folder] and returns their new paths, in order.
+  /// A name that is taken gets " (2)" and so on.
+  Future<List<String>> move(List<String> paths, String folder) async {
+    final moved = <String>[];
+    for (final path in paths) {
+      if (p.equals(p.dirname(path), folder)) {
+        moved.add(path);
+        continue;
+      }
+      final target = uniquePdfPath(folder, p.basenameWithoutExtension(path));
+      try {
+        moved.add((await File(path).rename(target)).path);
+      } on FileSystemException {
+        // Different storage volume: copy, then delete.
+        await File(path).copy(target);
+        await File(path).delete();
+        moved.add(target);
+      }
+    }
+    return moved;
   }
 
   Future<void> delete(List<String> paths) async {
@@ -57,4 +83,21 @@ String cleanFileName(String name) {
     throw const FormatException('Enter a valid name');
   }
   return trimmed;
+}
+
+/// "Report" or "Report.pdf" → "Report.pdf".
+String pdfFileName(String name) {
+  final clean = cleanFileName(name);
+  return p.extension(clean).toLowerCase() == '.pdf' ? clean : '$clean.pdf';
+}
+
+/// A path in [folder] for "[baseName].pdf" that does not exist yet:
+/// "Report.pdf", then "Report (2).pdf", "Report (3).pdf", …
+String uniquePdfPath(String folder, String baseName) {
+  final clean = p.basenameWithoutExtension(pdfFileName(baseName));
+  var candidate = p.join(folder, '$clean.pdf');
+  for (var n = 2; File(candidate).existsSync(); n++) {
+    candidate = p.join(folder, '$clean ($n).pdf');
+  }
+  return candidate;
 }

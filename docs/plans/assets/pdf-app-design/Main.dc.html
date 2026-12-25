@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Files</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#C8322B}a:hover{color:#9A2019}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F8; color: #15181F; font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 48px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em">Files</h1>
+<div style="display: flex; gap: 8px">
+<button aria-label="New folder" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #FFFFFF; color: #15181F; display: grid; place-items: center; padding: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v5M9.5 13.5h5"></path></svg></button>
+<a href="Select.dc.html" aria-label="Select files" style="width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; color: #15181F; display: grid; place-items: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.2l2.7 2.7L16 9.5"></path></svg></a>
+</div>
+</div>
+
+<a href="Reader.dc.html" style="display: flex; align-items: center; gap: 14px; background: #15181F; color: #FFFFFF; border-radius: 16px; padding: 14px 16px; text-decoration: none">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; line-height: 16px; color: #C3C8D4">Continue reading</div>
+<div style="font-size: 17px; line-height: 22px; font-weight: 700">Field Guide to Rivers</div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; height: 6px; border-radius: 3px; background: #3A404D; overflow: hidden"><div style="width: 38%; height: 6px; background: #FFE04A"></div></div><span style="font-size: 13px; color: #C3C8D4; font-variant-numeric: tabular-nums">18 of 48</span></div>
+</div>
+<svg aria-hidden="true" width="46" height="60" viewBox="0 0 40 52"><rect width="40" height="52" rx="3" fill="#FFFFFF"></rect><path d="M5 5h30v18H5z" fill="#F6C4BE"></path><path d="M5 19c7-6 10 3 16-2s8-3 14-5v11H5z" fill="#C8322B"></path><path d="M5 29h30M5 34h26" stroke="#8C93A3" stroke-width="2"></path><path d="M5 39h20" stroke="#FFE04A" stroke-width="5"></path><path d="M5 45h24" stroke="#8C93A3" stroke-width="2"></path></svg>
+</a>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<nav aria-label="Location" style="display: flex; align-items: center; gap: 6px; font-size: 15px"><a href="Main.dc.html" style="font-weight: 600; text-decoration: none">Phone storage</a><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A6070" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg><span style="font-weight: 600">Documents</span></nav>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{folders}}" as="d" hint-placeholder-count="4">
+<a href="Select.dc.html" style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border-radius: 14px; padding: 10px 12px; color: #15181F; text-decoration: none">
+<svg aria-hidden="true" width="34" height="30" viewBox="0 0 34 30"><path d="M2 5a3 3 0 0 1 3-3h7l4 4h13a3 3 0 0 1 3 3v3H2z" fill="#C8322B"></path><rect x="2" y="9" width="30" height="19" rx="3" fill="#F2A79F"></rect></svg>
+<div style="min-width: 0"><div style="font-size: 15px; line-height: 20px; font-weight: 600">{{d.name}}</div><div style="font-size: 13px; line-height: 16px; color: #5A6070">{{d.count}}</div></div>
+</a>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button onClick="{{cycleSort}}" style="height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #15181F">{{sortLabel}}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></button>
+<button onClick="{{toggleView}}" aria-label="{{viewLabel}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: #15181F; display: grid; place-items: center; padding: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{viewIcon}}"></path></svg></button>
+</div>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 4px 4px 4px 12px; display: flex; flex-direction: column">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; height: 64px">
+<a href="Reader.dc.html" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: #15181F; text-decoration: none">
+<svg aria-hidden="true" width="36" height="47" viewBox="0 0 40 52"><rect x="0.5" y="0.5" width="39" height="51" rx="3" fill="#FFFFFF" stroke="#C9CEDA"></rect><path d="{{f.block}}" fill="{{f.color}}"></path><path d="{{f.lines}}" stroke="#8C93A3" stroke-width="2" fill="none"></path></svg>
+<div style="min-width: 0"><div style="font-size: 16px; line-height: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</div><div style="font-size: 13px; line-height: 18px; color: #5A6070">{{f.meta}}</div></div>
+</a>
+<a href="FileActions.dc.html" aria-label="More actions" style="width: 44px; height: 44px; display: grid; place-items: center; color: #5A6070"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="12" cy="19" r="1.9"></circle></svg></a>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isGrid}}" hint-placeholder-val="{{false}}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="6">
+<a href="Reader.dc.html" style="display: flex; flex-direction: column; gap: 6px; color: #15181F; text-decoration: none">
+<svg aria-hidden="true" style="width: 100%; height: auto" viewBox="0 0 40 52"><rect x="0.25" y="0.25" width="39.5" height="51.5" rx="2" fill="#FFFFFF" stroke="#C9CEDA" stroke-width="0.5"></rect><path d="{{f.block}}" fill="{{f.color}}"></path><path d="{{f.lines}}" stroke="#8C93A3" stroke-width="1.4" fill="none"></path></svg>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600">{{f.name}}</div>
+</a>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+
+<nav aria-label="Main" style="flex: none; height: 84px; box-sizing: border-box; padding: 8px 12px 20px; background: #FFFFFF; border-top: 1px solid #E1E4EB; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; color: #C8322B; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Files</a>
+<a href="Search.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: #5A6070; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>Search</a>
+<a href="Scan.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: #5A6070; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"></path></svg>Scan</a>
+<a href="Tools.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; color: #5A6070; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect><circle cx="16.75" cy="16.75" r="3.25"></circle></svg>Tools</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { grid: false, sort: 0 };
+renderVals() {
+const files = [
+{ name: 'Lease agreement.pdf', meta: '12 pages, 1.4 MB, today', t: 5, block: 'M5 41h14v6H5z', color: '#C8322B', lines: 'M10 7h20M5 14h30M5 19h30M5 24h26M5 29h30M5 34h18', kb: 1400 },
+{ name: 'Field Guide to Rivers.pdf', meta: '48 pages, 22 MB, yesterday', t: 4, block: 'M5 5h30v20H5z', color: '#E8776D', lines: 'M5 31h30M5 36h26M5 41h30M5 46h18', kb: 22000 },
+{ name: 'Electricity bill.pdf', meta: '2 pages, 310 KB, 21 Dec', t: 3, block: 'M5 5h12v7H5zM5 38h30v8H5z', color: '#FFE04A', lines: 'M23 6h12M23 11h12M5 19h30M5 25h30M5 31h30', kb: 310 },
+{ name: 'Kitchen floor plan.pdf', meta: '1 page, 5.2 MB, 18 Dec', t: 2, block: 'M22 22h13v13H22z', color: '#F8CFCA', lines: 'M5 8h30v35H5zM5 22h12M22 8v27h13', kb: 5200 },
+{ name: 'Passport application.pdf', meta: '6 pages, 890 KB, 15 Dec', t: 1, block: 'M26 5h9v12h-9z', color: '#A9B0BF', lines: 'M5 7h16M5 13h12M5 21h30v6H5zM5 32h30v6H5zM5 44h14', kb: 890 },
+{ name: 'Workshop slides.pdf', meta: '31 pages, 9.7 MB, 9 Dec', t: 0, block: 'M5 5h30v12H5zM5 20h30v12H5zM5 35h30v12H5z', color: '#FBE0DC', lines: 'M9 9h14M9 24h18M9 39h12', kb: 9700 }
+];
+const sorts = [
+['Newest first', (a, b) => b.t - a.t],
+['Name', (a, b) => a.name.localeCompare(b.name)],
+['Largest first', (a, b) => b.kb - a.kb]
+];
+const s = sorts[this.state.sort];
+const g = this.state.grid;
+return {
+folders: [
+{ name: 'Home', count: '14 files' },
+{ name: 'Study', count: '37 files' },
+{ name: 'Receipts', count: '62 files' },
+{ name: 'Scans', count: '9 files' }
+],
+files: files.slice().sort(s[1]),
+sortLabel: s[0],
+cycleSort: () => this.setState({ sort: (this.state.sort + 1) % 3 }),
+isList: !g, isGrid: g,
+toggleView: () => this.setState({ grid: !g }),
+viewLabel: g ? 'Show as list' : 'Show as grid',
+viewIcon: g ? 'M4 6h16M4 12h16M4 18h16' : 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z'
+};
+}
+}
+</script>
+</body>
+</html>

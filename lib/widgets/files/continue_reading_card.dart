@@ -19,71 +19,71 @@ class ContinueReadingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    const muted = TextStyle(
+      fontSize: 13,
+      height: 16 / 13,
+      color: AppColors.textOnDarkMuted,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
     final count = entry.pageCount;
     return Material(
       color: AppColors.dark,
-      borderRadius: BorderRadius.circular(AppTheme.cardRadius + 4),
+      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Continue reading',
-                      style: text.bodyLarge?.copyWith(
-                        color: AppColors.textOnDarkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
+                    const Text('Continue reading', style: muted),
+                    const SizedBox(height: 8),
                     Text(
                       p.basenameWithoutExtension(entry.path),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: text.titleLarge?.copyWith(
-                        color: AppColors.surface,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        height: 22 / 17,
                         fontWeight: FontWeight.w700,
+                        color: AppColors.surface,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(3),
                             child: LinearProgressIndicator(
                               value: entry.progress ?? 0,
-                              minHeight: 8,
-                              color: AppColors.progress,
+                              minHeight: 6,
+                              color: AppColors.yellow,
                               backgroundColor: AppColors.darkTrack,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 10),
                         Text(
                           count == null
                               ? 'Page ${entry.lastPage}'
                               : '${entry.lastPage} of $count',
-                          style: text.bodyLarge?.copyWith(
-                            color: AppColors.textOnDarkMuted,
-                          ),
+                          style: muted,
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 20),
+              const SizedBox(width: 14),
               PdfPreviewBuilder(
                 path: entry.path,
                 builder: (context, document) =>
-                    PdfThumbnail(document: document, width: 72, height: 96),
+                    PdfThumbnail(document: document, width: 46, height: 60),
               ),
             ],
           ),

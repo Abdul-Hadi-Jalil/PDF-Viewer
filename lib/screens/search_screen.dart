@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:pdf_viewer/app/theme/app_colors.dart';
+import 'package:pdf_viewer/app/pdf_routes.dart';
+import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
-import 'package:pdf_viewer/widgets/common/empty_state.dart';
-import 'package:pdf_viewer/widgets/files/pdf_file_list.dart';
+import 'package:pdf_viewer/controllers/search_controller.dart';
+import 'package:pdf_viewer/widgets/search/filter_chips.dart';
+import 'package:pdf_viewer/widgets/search/search_field.dart';
+import 'package:pdf_viewer/widgets/search/search_hit_card.dart';
 
-/// Finds PDFs by name among the scanned files (or recently opened files
-/// when storage access is not granted).
+/// The Search tab: file names and the words inside every PDF.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, required this.controller});
 
@@ -16,91 +18,84 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  final _query = TextEditingController();
+  final _text = TextEditingController();
+  late final _search = FileSearchController(files: widget.controller);
 
   @override
   void dispose() {
-    _query.dispose();
+    _text.dispose();
+    _search.dispose();
     super.dispose();
+  }
+
+  void _clear() {
+    _text.clear();
+    _search.setQuery('');
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.controller;
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-              child: Text(
-                'Search',
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: TextField(
-                controller: _query,
-                onChanged: (_) => setState(() {}),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Search PDFs by name',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear',
-                          onPressed: () => setState(_query.clear),
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListenableBuilder(
-                listenable: c,
-                builder: (context, _) {
-                  if (_query.text.trim().isEmpty) {
-                    return EmptyState(
-                      icon: Icons.manage_search_rounded,
-                      message: c.canBrowse
-                          ? 'Type a file name to search all PDFs on this phone.'
-                          : 'Type a file name to search the PDFs you opened.',
-                    );
-                  }
-                  final results = c.search(_query.text);
-                  if (results.isEmpty) {
-                    return const EmptyState(
-                      icon: Icons.search_off_rounded,
-                      message: 'No PDFs match your search.',
-                    );
-                  }
-                  return CustomScrollView(
+        child: ListenableBuilder(
+          listenable: _search,
+          builder: (context, _) {
+            final hits = _search.hits;
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(AppTheme.pagePadding, 16, AppTheme.pagePadding, 24),
+                  sliver: SliverMainAxisGroup(
                     slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                        sliver: PdfFileList(
-                          files: results,
-                          controller: c,
-                          forceList: true,
+                      const SliverToBoxAdapter(
+                        child: Text('Search', style: AppTheme.screenTitle),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                      SliverToBoxAdapter(
+                        child: SearchField(
+                          controller: _text,
+                          onChanged: _search.setQuery,
+                          onClear: _clear,
                         ),
                       ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                      SliverToBoxAdapter(
+                        child: FilterChips(
+                          value: _search.filter,
+                          onChanged: _search.setFilter,
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 18)),
+                      SliverToBoxAdapter(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(_search.status, style: AppTheme.meta.copyWith(fontSize: 14)),
+                        ),
+                      ),
+                      const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                      SliverList.separated(
+                        itemCount: hits.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, i) {
+                          final hit = hits[i];
+                          return SearchHitCard(
+                            hit: hit,
+                            onTap: () => openPdf(
+                              context,
+                              widget.controller,
+                              hit.path,
+                              page: hit.page,
+                            ),
+                          );
+                        },
+                      ),
                     ],
-                  );
-                },
-              ),
-            ),
-          ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

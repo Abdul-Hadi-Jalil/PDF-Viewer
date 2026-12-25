@@ -1,38 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:pdf_viewer/app/theme/app_colors.dart';
+import 'package:pdf_viewer/app/theme/app_theme.dart';
 
-/// The white rounded-square buttons in the header.
+/// 44 px rounded-square icon button. White on the main screens
+/// ([filled] = true), transparent in headers.
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
-    this.selected = false,
+    this.filled = true,
+    this.color,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
-  final bool selected;
+  final bool filled;
+
+  /// Icon colour; defaults to the text colour around it.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppTheme.buttonRadius);
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: selected ? AppColors.dark : AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        color: filled ? AppColors.surface : Colors.transparent,
+        borderRadius: radius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: radius,
           onTap: onPressed,
-          child: SizedBox(
-            width: 52,
-            height: 52,
+          child: SizedBox.square(
+            dimension: AppTheme.touchTarget,
             child: Icon(
               icon,
-              size: 26,
-              color: selected ? AppColors.surface : AppColors.textPrimary,
+              size: 22,
+              color: onPressed == null
+                  ? AppColors.disabled
+                  : color ?? DefaultTextStyle.of(context).style.color,
             ),
           ),
         ),

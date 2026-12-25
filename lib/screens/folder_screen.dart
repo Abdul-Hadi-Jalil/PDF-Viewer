@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
+import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
+import 'package:pdf_viewer/screens/select_files_screen.dart';
 import 'package:pdf_viewer/widgets/common/empty_state.dart';
+import 'package:pdf_viewer/widgets/common/square_icon_button.dart';
+import 'package:pdf_viewer/widgets/common/sub_screen_header.dart';
 import 'package:pdf_viewer/widgets/common/text_input_dialog.dart';
 import 'package:pdf_viewer/widgets/files/file_actions_sheet.dart';
 import 'package:pdf_viewer/widgets/files/folder_grid.dart';
 import 'package:pdf_viewer/widgets/files/pdf_file_list.dart';
-import 'package:pdf_viewer/widgets/files/selection_bar.dart';
 import 'package:pdf_viewer/widgets/files/sort_bar.dart';
 import 'package:pdf_viewer/widgets/files/storage_breadcrumb.dart';
 
@@ -70,85 +73,87 @@ class FolderScreen extends StatelessWidget {
       builder: (context, _) {
         final folders = controller.foldersIn(folderPath);
         final files = controller.filesIn(folderPath);
-        final selecting = controller.selectionMode;
-        return PopScope(
-          canPop: !selecting,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) controller.endSelection();
-          },
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(p.basename(folderPath)),
-              actions: [
-                IconButton(
-                  tooltip: 'New folder',
-                  onPressed: () => createAndOpen(context, controller, folderPath),
-                  icon: const Icon(Icons.create_new_folder_outlined),
-                ),
-                IconButton(
-                  tooltip: selecting ? 'Cancel selection' : 'Select files',
-                  onPressed: files.isEmpty && !selecting
-                      ? null
-                      : selecting
-                      ? controller.endSelection
-                      : controller.startSelection,
-                  icon: const Icon(Icons.check_circle_outline_rounded),
-                ),
-              ],
-            ),
-            bottomNavigationBar: selecting
-                ? SelectionBar(controller: controller)
-                : null,
-            body: RefreshIndicator(
-              onRefresh: controller.rescan,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: StorageBreadcrumb(
-                            parts: controller.breadcrumbFor(folderPath),
-                            onTapPart: (part) => _goTo(context, part),
-                          ),
-                        ),
-                        if (folders.isNotEmpty) ...[
-                          const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                          FolderGrid(
-                            folders: folders,
-                            onOpen: (f) => open(context, controller, f.path),
-                          ),
-                        ],
-                        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                        if (files.isEmpty)
-                          SliverToBoxAdapter(
-                            child: EmptyState(
-                              icon: Icons.picture_as_pdf_outlined,
-                              message: folders.isEmpty
-                                  ? 'This folder has no PDFs yet.'
-                                  : 'No PDFs directly in this folder.',
-                            ),
-                          )
-                        else ...[
-                          SliverToBoxAdapter(
-                            child: SortBar(
-                              sort: controller.sort,
-                              gridLayout: controller.gridLayout,
-                              onSortChanged: controller.setSort,
-                              onToggleLayout: controller.toggleLayout,
-                            ),
-                          ),
-                          const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                          PdfFileList(files: files, controller: controller),
-                        ],
-                      ],
-                    ),
+        return Scaffold(
+          body: Column(
+            children: [
+              SubScreenHeader(
+                title: p.basename(folderPath),
+                actions: [
+                  SquareIconButton(
+                    icon: Icons.create_new_folder_outlined,
+                    tooltip: 'New folder',
+                    filled: false,
+                    onPressed: () =>
+                        createAndOpen(context, controller, folderPath),
+                  ),
+                  SquareIconButton(
+                    icon: Icons.check_circle_outline_rounded,
+                    tooltip: 'Select files',
+                    filled: false,
+                    onPressed: files.isEmpty
+                        ? null
+                        : () => SelectFilesScreen.open(context, controller, files),
                   ),
                 ],
               ),
-            ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: controller.rescan,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTheme.pagePadding,
+                          4,
+                          AppTheme.pagePadding,
+                          32,
+                        ),
+                        sliver: SliverMainAxisGroup(
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: StorageBreadcrumb(
+                                parts: controller.breadcrumbFor(folderPath),
+                                onTapPart: (part) => _goTo(context, part),
+                              ),
+                            ),
+                            if (folders.isNotEmpty) ...[
+                              const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                              FolderGrid(
+                                folders: folders,
+                                onOpen: (f) => open(context, controller, f.path),
+                              ),
+                            ],
+                            const SliverToBoxAdapter(child: SizedBox(height: 20)),
+                            if (files.isEmpty)
+                              SliverToBoxAdapter(
+                                child: EmptyState(
+                                  icon: Icons.picture_as_pdf_outlined,
+                                  message: folders.isEmpty
+                                      ? 'This folder has no PDFs yet.'
+                                      : 'No PDFs directly in this folder.',
+                                ),
+                              )
+                            else ...[
+                              SliverToBoxAdapter(
+                                child: SortBar(
+                                  sort: controller.sort,
+                                  gridLayout: controller.gridLayout,
+                                  onCycleSort: controller.cycleSort,
+                                  onToggleLayout: controller.toggleLayout,
+                                ),
+                              ),
+                              const SliverToBoxAdapter(child: SizedBox(height: 6)),
+                              PdfFileList(files: files, controller: controller),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       },

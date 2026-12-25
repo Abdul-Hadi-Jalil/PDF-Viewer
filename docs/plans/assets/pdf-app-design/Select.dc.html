@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Select files</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#C8322B}a:hover{color:#9A2019}
+button,input{font:inherit}button{cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #F4F5F8; color: #15181F; font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 48px 12px 8px; background: transparent; display: flex; align-items: center; gap: 4px"><a href="Main.dc.html" aria-label="Cancel selection" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; flex: none; color: #15181F"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a><div style="flex: 1; min-width: 0; padding-left: 4px"><h1 style="margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{title}}</h1></div><button onClick="{{all}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: #C8322B; font-size: 16px; font-weight: 600">{{allLabel}}</button></header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 8px 12px 24px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{rows}}" as="f" hint-placeholder-count="7"><button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="flex: none; display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 14px; border: 0; border-radius: 14px; background: {{f.bg}}; color: #15181F; text-align: left">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="11.500" fill="{{f.dot}}" stroke="{{f.ring}}" stroke-width="2"></circle><path d="M8 13.300l3.500 3.500L18 10" stroke="{{f.tick}}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<svg aria-hidden="true" width="38" height="50" viewBox="0 0 40 52"><rect x="0.5" y="0.5" width="39" height="51" rx="3" fill="#FFFFFF" stroke="#C9CEDA"></rect><path d="{{f.block}}" fill="{{f.color}}"></path><path d="{{f.lines}}" stroke="#8C93A3" stroke-width="2" fill="none"></path></svg>
+<span style="min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; line-height: 21px; font-weight: 600">{{f.name}}</span><span style="font-size: 13px; line-height: 18px; color: #5A6070">{{f.meta}}</span></span></button></sc-for>
+</div>
+<div style="flex: none; background: #15181F; padding: 10px 12px 26px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))"><a href="Merge.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 60px; border: 0; padding: 0; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v4c0 4 5 4 5 8v4M17 4v4c0 4-5 4-5 8M9 17l3 3 3-3"></path></svg>Merge</a><button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 60px; border: 0; padding: 0; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"></path></svg>Share</button><button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 60px; border: 0; padding: 0; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 13.500h6M12.500 11l2.500 2.500-2.500 2.500"></path></svg>Move</button><button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 60px; border: 0; padding: 0; background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M12 3v5.5M9.5 6L12 8.5 14.5 6M12 21v-5.5M9.5 18l2.5-2.5 2.5 2.5"></path></svg>Compress</button><button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; height: 60px; border: 0; padding: 0; background: transparent; color: #FFB4A8; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"></path></svg>Delete</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { sel: [0, 2, 4] };
+
+renderVals() {
+const rows = [{"name": "Lease agreement.pdf", "meta": "12 pages, 1.4 MB, today", "block": "M5 41h14v6H5z", "color": "#C8322B", "lines": "M10 7h20M5 14h30M5 19h30M5 24h26M5 29h30M5 34h18"}, {"name": "Field Guide to Rivers.pdf", "meta": "48 pages, 22 MB, yesterday", "block": "M5 5h30v20H5z", "color": "#E8776D", "lines": "M5 31h30M5 36h26M5 41h30M5 46h18"}, {"name": "Electricity bill.pdf", "meta": "2 pages, 310 KB, 21 Dec", "block": "M5 5h12v7H5zM5 38h30v8H5z", "color": "#FFE04A", "lines": "M23 6h12M23 11h12M5 19h30M5 25h30M5 31h30"}, {"name": "Kitchen floor plan.pdf", "meta": "1 page, 5.2 MB, 18 Dec", "block": "M22 22h13v13H22z", "color": "#F8CFCA", "lines": "M5 8h30v35H5zM5 22h12M22 8v27h13"}, {"name": "Passport application.pdf", "meta": "6 pages, 890 KB, 15 Dec", "block": "M26 5h9v12h-9z", "color": "#A9B0BF", "lines": "M5 7h16M5 13h12M5 21h30v6H5zM5 32h30v6H5zM5 44h14"}, {"name": "Workshop slides.pdf", "meta": "31 pages, 9.7 MB, 9 Dec", "block": "M5 5h30v12H5zM5 20h30v12H5zM5 35h30v12H5z", "color": "#FBE0DC", "lines": "M9 9h14M9 24h18M9 39h12"}, {"name": "Bus timetable.pdf", "meta": "4 pages, 640 KB, 2 Dec", "block": "M5 13h30v5H5z", "color": "#E8776D", "lines": "M5 7h18M5 24h30M5 30h30M5 36h30M5 42h30M15 13v33M25 13v33"}];
+const sel = this.state.sel, n = sel.length, full = n === rows.length;
+return { title: n ? n + ' selected' : 'Select files', allLabel: full ? 'Clear' : 'Select all', all: () => this.setState({ sel: full ? [] : rows.map((r, i) => i) }),
+rows: rows.map((r, i) => { const on = sel.includes(i); return { ...r, on, bg: on ? '#FCE3E0' : '#FFFFFF', dot: on ? '#C8322B' : '#FFFFFF', ring: on ? '#C8322B' : '#8C93A3', tick: on ? '#FFFFFF' : 'none',
+pick: () => this.setState({ sel: on ? sel.filter((x) => x !== i) : [...sel, i] }) }; }) };
+}
+}
+</script>
+</body>
+</html>

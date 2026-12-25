@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:pdf_viewer/app/pdf_routes.dart';
-import 'package:pdf_viewer/app/theme/app_colors.dart';
+import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
 import 'package:pdf_viewer/screens/folder_screen.dart';
+import 'package:pdf_viewer/screens/select_files_screen.dart';
 import 'package:pdf_viewer/services/storage_permission_service.dart';
 import 'package:pdf_viewer/widgets/common/empty_state.dart';
 import 'package:pdf_viewer/widgets/common/permission_banner.dart';
@@ -10,7 +11,6 @@ import 'package:pdf_viewer/widgets/files/continue_reading_card.dart';
 import 'package:pdf_viewer/widgets/files/files_header.dart';
 import 'package:pdf_viewer/widgets/files/folder_grid.dart';
 import 'package:pdf_viewer/widgets/files/pdf_file_list.dart';
-import 'package:pdf_viewer/widgets/files/selection_bar.dart';
 import 'package:pdf_viewer/widgets/files/sort_bar.dart';
 import 'package:pdf_viewer/widgets/files/storage_breadcrumb.dart';
 
@@ -63,28 +63,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _c,
-      builder: (context, _) => PopScope(
-        canPop: !_c.selectionMode,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _c.endSelection();
-        },
-        child: Scaffold(
-          bottomNavigationBar: _c.selectionMode
-              ? SelectionBar(controller: _c)
-              : null,
-          body: SafeArea(
-            bottom: false,
-            child: RefreshIndicator(
-              onRefresh: _c.canBrowse ? _c.rescan : _c.refreshAccess,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-                    sliver: SliverMainAxisGroup(slivers: _slivers(context)),
+      builder: (context, _) => Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            onRefresh: _c.canBrowse ? _c.rescan : _c.refreshAccess,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTheme.pagePadding,
+                    16,
+                    AppTheme.pagePadding,
+                    24,
                   ),
-                ],
-              ),
+                  sliver: SliverMainAxisGroup(slivers: _slivers(context)),
+                ),
+              ],
             ),
           ),
         ),
@@ -94,18 +90,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   List<Widget> _slivers(BuildContext context) {
     final cont = _c.continueReading;
+    final selectable = _c.pickableFiles;
     return [
       SliverToBoxAdapter(
         child: FilesHeader(
-          selecting: _c.selectionMode,
           onNewFolder: _onNewFolder,
-          onSelect: _c.canBrowse
-              ? (_c.selectionMode ? _c.endSelection : _c.startSelection)
-              : null,
+          onSelect: selectable.isEmpty
+              ? null
+              : () => SelectFilesScreen.open(context, _c, selectable),
         ),
       ),
       if (cont != null) ...[
-        _gap(28),
+        _gap(20),
         SliverToBoxAdapter(
           child: ContinueReadingCard(
             entry: cont,
@@ -127,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final folders = _c.foldersIn(_c.rootPath);
     final files = _c.allFiles;
     return [
-      _gap(28),
+      _gap(20),
       SliverToBoxAdapter(
         child: StorageBreadcrumb(parts: _c.breadcrumbFor(_c.rootPath)),
       ),
@@ -137,18 +133,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.only(top: 12),
-            child: Text('Looking for PDFs…', textAlign: TextAlign.center),
+            child: Text(
+              'Looking for PDFs…',
+              textAlign: TextAlign.center,
+              style: AppTheme.meta,
+            ),
           ),
         ),
       ] else ...[
         if (folders.isNotEmpty) ...[
-          _gap(16),
+          _gap(10),
           FolderGrid(
             folders: folders,
             onOpen: (f) => FolderScreen.open(context, _c, f.path),
           ),
         ],
-        _gap(36),
+        _gap(20),
         if (files.isEmpty)
           SliverToBoxAdapter(
             child: EmptyState(
@@ -163,11 +163,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: SortBar(
               sort: _c.sort,
               gridLayout: _c.gridLayout,
-              onSortChanged: _c.setSort,
+              onCycleSort: _c.cycleSort,
               onToggleLayout: _c.toggleLayout,
             ),
           ),
-          _gap(14),
+          _gap(6),
           PdfFileList(files: files, controller: _c),
         ],
       ],
@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   List<Widget> _noAccessSlivers(BuildContext context) {
     final recent = _c.recentlyOpened;
     return [
-      _gap(28),
+      _gap(20),
       SliverToBoxAdapter(
         child: PermissionBanner(
           canRequest: _c.access == StorageAccess.denied,
@@ -187,17 +187,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       ),
       if (recent.isNotEmpty) ...[
-        _gap(32),
-        SliverToBoxAdapter(
-          child: Text(
-            'Recently opened',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: 18,
-              color: AppColors.textPrimary,
-            ),
-          ),
+        _gap(24),
+        const SliverToBoxAdapter(
+          child: Text('Recently opened', style: AppTheme.label),
         ),
-        _gap(14),
+        _gap(10),
         PdfFileList(files: recent, controller: _c, forceList: true),
       ],
     ];

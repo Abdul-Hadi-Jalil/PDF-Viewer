@@ -1,92 +1,314 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:pdf_viewer/app/pdf_routes.dart';
+import 'package:path/path.dart' as p;
 import 'package:pdf_viewer/app/theme/app_colors.dart';
+import 'package:pdf_viewer/app/theme/app_theme.dart';
 import 'package:pdf_viewer/controllers/files_controller.dart';
 import 'package:pdf_viewer/models/pdf_file_entry.dart';
+import 'package:pdf_viewer/screens/organize_pages_screen.dart';
 import 'package:pdf_viewer/utils/formatters.dart';
+import 'package:pdf_viewer/widgets/common/soon_badge.dart';
+import 'package:pdf_viewer/widgets/common/square_icon_button.dart';
 import 'package:pdf_viewer/widgets/common/text_input_dialog.dart';
+import 'package:pdf_viewer/widgets/files/folder_picker_sheet.dart';
+import 'package:pdf_viewer/widgets/files/pdf_preview_builder.dart';
+import 'package:pdf_viewer/widgets/files/pdf_thumbnail.dart';
 
-enum _FileAction { open, share, rename, delete, details }
-
-/// The ⋮ menu for one file.
+/// The ⋮ menu for one file, from the "File actions" design.
 Future<void> showFileActions(
   BuildContext context,
   FilesController controller,
   PdfFileEntry file,
 ) async {
-  final canEdit = controller.canBrowse;
-  final action = await showModalBottomSheet<_FileAction>(
+  final action = await showModalBottomSheet<_Action>(
     context: context,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(
-              file.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          _item(context, _FileAction.open, Icons.open_in_new_rounded, 'Open'),
-          _item(context, _FileAction.share, Icons.share_outlined, 'Share'),
-          if (canEdit)
-            _item(context, _FileAction.rename, Icons.edit_outlined, 'Rename'),
-          if (canEdit)
-            _item(
-              context,
-              _FileAction.delete,
-              Icons.delete_outline_rounded,
-              'Delete',
-              color: AppColors.accent,
-            ),
-          _item(context, _FileAction.details, Icons.info_outline_rounded, 'Details'),
-        ],
-      ),
-    ),
+    isScrollControlled: true,
+    builder: (context) => _FileActionsSheet(controller: controller, file: file),
   );
   if (action == null || !context.mounted) return;
+  await _run(context, controller, file, action);
+}
 
+enum _Action { share, star, rename, copy, organize, move, delete, soon }
+
+Future<void> _run(
+  BuildContext context,
+  FilesController c,
+  PdfFileEntry file,
+  _Action action,
+) async {
   switch (action) {
-    case _FileAction.open:
-      await openPdf(context, controller, file.path);
-    case _FileAction.share:
-      await runFileAction(context, () => controller.share([file.path]));
-    case _FileAction.rename:
+    case _Action.share:
+      await runFileAction(context, () => c.share([file.path]));
+    case _Action.star:
+      c.toggleStar(file.path);
+    case _Action.rename:
       final name = await showTextInputDialog(
         context,
         title: 'Rename',
         confirmLabel: 'Rename',
-        initialValue: file.name,
+        initialValue: p.basenameWithoutExtension(file.path),
       );
       if (name == null || !context.mounted) return;
-      await runFileAction(
+      await runFileAction(context, () => c.rename(file.path, name), done: 'Renamed');
+    case _Action.copy:
+      await runFileAction(context, () => c.copy(file.path), done: 'Copy made');
+    case _Action.organize:
+      await OrganizePagesScreen.open(context, c, file.path);
+    case _Action.move:
+      final folder = await showFolderPicker(
         context,
-        () => controller.rename(file.path, name),
-        done: 'Renamed',
+        rootPath: c.rootPath,
+        rootLabel: c.rootLabel,
+        startPath: file.folderPath,
       );
-    case _FileAction.delete:
-      await confirmAndDelete(context, controller, [file.path]);
-    case _FileAction.details:
-      await _showDetails(context, file);
+      if (folder == null || !context.mounted) return;
+      await runFileAction(context, () => c.move([file.path], folder), done: 'Moved');
+    case _Action.delete:
+      await confirmAndDelete(context, c, [file.path]);
+    case _Action.soon:
+      break;
   }
 }
 
-Widget _item(
-  BuildContext context,
-  _FileAction action,
-  IconData icon,
-  String label, {
-  Color? color,
-}) => ListTile(
-  leading: Icon(icon, color: color),
-  title: Text(label, style: TextStyle(color: color)),
-  onTap: () => Navigator.pop(context, action),
-);
+class _FileActionsSheet extends StatelessWidget {
+  const _FileActionsSheet({required this.controller, required this.file});
+
+  final FilesController controller;
+  final PdfFileEntry file;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final canEdit = c.canBrowse;
+    final starred = c.isStarred(file.path);
+    void pick(_Action a) => Navigator.pop(context, a);
+    void soon(String feature) {
+      Navigator.pop(context, _Action.soon);
+      showComingSoon(context, feature);
+    }
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: PdfPreviewBuilder(
+          path: file.path,
+          builder: (context, document) {
+            final pages = document?.pages.length;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    PdfThumbnail(document: document, width: 40, height: 52),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            file.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTheme.subScreenTitle.copyWith(height: 25 / 19),
+                          ),
+                          Text(
+                            _details(pages),
+                            style: AppTheme.meta.copyWith(fontSize: 14, height: 20 / 14),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SquareIconButton(
+                      icon: Icons.close_rounded,
+                      tooltip: 'Close',
+                      filled: false,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _QuickTile(
+                      icon: Icons.ios_share_rounded,
+                      label: 'Share',
+                      onTap: () => pick(_Action.share),
+                    ),
+                    const SizedBox(width: 8),
+                    _QuickTile(
+                      icon: starred ? Icons.star_rounded : Icons.star_outline_rounded,
+                      label: starred ? 'Starred' : 'Star',
+                      onTap: () => pick(_Action.star),
+                    ),
+                    const SizedBox(width: 8),
+                    _QuickTile(
+                      icon: Icons.edit_outlined,
+                      label: 'Rename',
+                      onTap: canEdit ? () => pick(_Action.rename) : null,
+                    ),
+                    const SizedBox(width: 8),
+                    _QuickTile(
+                      icon: Icons.copy_rounded,
+                      label: 'Copy',
+                      onTap: canEdit ? () => pick(_Action.copy) : null,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _ActionRow(
+                  icon: Icons.draw_outlined,
+                  label: 'Edit and annotate',
+                  soon: true,
+                  onTap: () => soon('Edit and annotate'),
+                ),
+                _ActionRow(
+                  icon: Icons.grid_view_outlined,
+                  label: 'Organise pages',
+                  detail: pages == null ? null : formatPageCount(pages),
+                  onTap: canEdit ? () => pick(_Action.organize) : null,
+                ),
+                _ActionRow(
+                  icon: Icons.gesture_rounded,
+                  label: 'Sign',
+                  soon: true,
+                  onTap: () => soon('Sign'),
+                ),
+                _ActionRow(
+                  icon: Icons.compress_rounded,
+                  label: 'Compress',
+                  detail: formatBytes(file.sizeBytes),
+                  soon: true,
+                  onTap: () => soon('Compress'),
+                ),
+                _ActionRow(
+                  icon: Icons.lock_outline_rounded,
+                  label: 'Lock with password',
+                  soon: true,
+                  onTap: () => soon('Lock with password'),
+                ),
+                _ActionRow(
+                  icon: Icons.drive_file_move_outline,
+                  label: 'Move to folder',
+                  detail: p.basename(file.folderPath),
+                  onTap: canEdit ? () => pick(_Action.move) : null,
+                ),
+                _ActionRow(
+                  icon: Icons.delete_outline_rounded,
+                  label: 'Delete',
+                  color: AppColors.accent,
+                  onTap: canEdit ? () => pick(_Action.delete) : null,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  String _details(int? pages) {
+    final opened = controller.historyFor(file.path)?.openedAt;
+    return [
+      if (pages != null) formatPageCount(pages),
+      formatBytes(file.sizeBytes),
+      opened != null
+          ? 'opened ${formatRelativeDate(opened)}'
+          : formatRelativeDate(file.modified),
+    ].join(', ');
+  }
+}
+
+/// Grey 72 px tile: Share, Star, Rename, Copy.
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = onTap == null ? AppColors.disabled : AppColors.textPrimary;
+    return Expanded(
+      child: Material(
+        color: AppColors.tile,
+        borderRadius: BorderRadius.circular(AppTheme.rowRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 72,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 22, color: color),
+                const SizedBox(height: 6),
+                Text(label, style: AppTheme.iconLabel.copyWith(color: color)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 50 px list row: icon, label, grey detail on the right.
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.detail,
+    this.soon = false,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final String? detail;
+  final bool soon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = onTap == null
+        ? AppColors.disabled
+        : soon
+        ? AppColors.textSecondary
+        : color ?? AppColors.textPrimary;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+      child: SizedBox(
+        height: 50,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: ink),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: ink),
+                ),
+              ),
+              if (soon)
+                const SoonBadge()
+              else if (detail != null)
+                Text(detail!, style: AppTheme.meta.copyWith(fontSize: 14)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Asks first, then deletes. Returns true when files were deleted.
 Future<bool> confirmAndDelete(
@@ -141,42 +363,4 @@ Future<bool> runFileAction(
     );
   }
   return false;
-}
-
-Future<void> _showDetails(BuildContext context, PdfFileEntry file) {
-  final rows = {
-    'Name': file.name,
-    'Size': formatBytes(file.sizeBytes),
-    'Modified': formatRelativeDate(file.modified),
-    'Location': file.folderPath,
-  };
-  return showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Details'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final row in rows.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(row.key, style: Theme.of(context).textTheme.labelMedium),
-                  SelectableText(row.value),
-                ],
-              ),
-            ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
-    ),
-  );
 }
